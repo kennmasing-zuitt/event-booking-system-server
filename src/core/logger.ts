@@ -1,4 +1,5 @@
 import winston from "winston";
+import { env } from "./config/env";
 
 const { combine, timestamp, errors, json, colorize, printf } = winston.format;
 
@@ -14,7 +15,10 @@ const devFormat = combine(
     }),
 );
 
+const prodFormat = combine(timestamp(), errors({ stack: true }), json());
+
 export const logger = winston.createLogger({
-    format: devFormat,
+    level: env.LOG_LEVEL,
+    format: env.isProduction ? prodFormat : devFormat,
     transports: [new winston.transports.Console()],
 });
