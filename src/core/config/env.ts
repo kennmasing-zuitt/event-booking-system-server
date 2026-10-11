@@ -1,4 +1,5 @@
 import { cleanEnv, port, str } from "envalid";
+import { mongoUri } from "./validators";
 
 export const env = cleanEnv(process.env, {
     NODE_ENV: str({
@@ -11,5 +12,8 @@ export const env = cleanEnv(process.env, {
         choices: ["error", "warn", "info", "http", "verbose", "debug", "silly"],
         default: "info",
         devDefault: "debug",
-    })
+    }),
+    MONGO_URI: mongoUri({
+        devDefault: "mongodb://localhost:27017/health-tracker",
+    }),
 })
