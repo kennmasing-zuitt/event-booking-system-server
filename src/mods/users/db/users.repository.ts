@@ -14,6 +14,11 @@ const toUser = (doc: {
 });
 
 export const usersRepository = {
+    async findAll(): Promise<User[]> {
+        const docs = await UserModel.find().lean();
+        return docs.map(toUser);
+    },
+
     async findByEmail(email: string): Promise<User | null> {
         const doc = await UserModel.findOne({
             email: email.toLowerCase(),
