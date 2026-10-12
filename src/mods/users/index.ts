@@ -1,8 +1,10 @@
-import { AppModule } from "../../shared/shared.types.js";
-import { usersRouter } from "./rest/users.routers.js";
+import type { AppModule } from "../../shared/shared.types.js";
+import { userRouter as userRouterV1 } from "./rest/v1/users.routers.js";
 
-export const usersModule: AppModule = {
+export const userModule: AppModule = {
     name: "users",
-    basePath: "/api/users",
-    router: usersRouter,
+    basePath: "/users",
+    routers: {
+        v1: userRouterV1,
+    },
 };

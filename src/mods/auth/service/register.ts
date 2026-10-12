@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
-import { usersService } from "../../../users/rest/service/index.js";
-import { RegisterResult } from "../../db/_auth.types.js";
+import { RegisterResult } from "../db/_auth.types.js";
+import { usersService } from "../../users/service/index.js";
 
 export const register = async (
     name: string,

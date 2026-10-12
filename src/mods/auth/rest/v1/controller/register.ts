@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { RegisterBody } from "../../db/_auth.types";
-import { authService } from "../service/auth.service";
+import { RegisterBody } from "../../../db/_auth.types";
+import { authService } from "../../../service";
 
 export const register = async (
     req: Request<{}, {}, RegisterBody>,

@@ -1,8 +1,10 @@
 import { AppModule } from "../../shared/shared.types.js";
-import { authRouter } from "./rest/auth.routes.js";
+import { authRouter as authRouterV1  } from "./rest/v1/auth.routes.js";
 
 export const authModule: AppModule = {
     name: "auth",
-    basePath: "/api/auth",
-    router: authRouter,
+    basePath: "/auth",
+    routers: {
+        v1: authRouterV1,
+    },
 };
