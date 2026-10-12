@@ -13,7 +13,9 @@ export function createApp() {
 
     // REST routes from each module
     for (const mod of mods) {
-        app.use(mod.basePath, mod.router);
+        for (const [version, router] of Object.entries(mod.routers)) {
+            app.use(`/api/${version}${mod.basePath}`, router);
+        }
     }
 
     return app;
