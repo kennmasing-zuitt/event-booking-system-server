@@ -1,0 +1,6 @@
+import { User } from "../../db/_users.types.js";
+import { usersRepository } from "../repository/index.js";
+
+export const findByEmail = async (email: string): Promise<User | null> => {
+    return usersRepository.findByEmail(email);
+};

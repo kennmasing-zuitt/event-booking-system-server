@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { usersController } from "./users.controllers";
+import { userController } from "./controllers/index.js";
 
 export const usersRouter = Router();
 
-usersRouter.get("/", usersController.list);
+usersRouter.get("/", userController.list);

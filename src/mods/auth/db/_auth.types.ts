@@ -1,4 +1,4 @@
-import { User } from "./_users.types";
+import { User } from "../../users/db/_users.types";
 
 export interface RegisterBody {
     name?: string;
