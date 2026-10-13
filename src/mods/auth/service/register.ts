@@ -11,11 +11,11 @@ export const register = async (
     if (alreadyExists) return { ok: false, reason: 'EMAIL_TAKEN' };
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await usersService.create({
+    const user = (await usersService.create({
         name,
         email,
         password: passwordHash,
-    }) as Extract<RegisterResult, { ok: true }>['user'];
+    })) as Extract<RegisterResult, { ok: true }>['user'];
 
     return { ok: true, user };
 };
