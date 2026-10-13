@@ -1,5 +1,5 @@
 import { InferSchemaType } from 'mongoose';
-import { UserModel, UserSchema } from './user.model';
+import { UserModel, UserSchema } from './user.model.js';
 
 // Stored shape (includes createdAt/updatedAt from `timestamps: true`)
 export type User = InferSchemaType<typeof UserSchema>;

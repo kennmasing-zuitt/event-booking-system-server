@@ -1,6 +1,6 @@
-import { create } from './create';
-import { findByEmail } from './findByEmail';
-import { list } from './list';
+import { create } from './create.js';
+import { findByEmail } from './findByEmail.js';
+import { list } from './list.js';
 
 export const usersService = {
     list,

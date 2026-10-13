@@ -1,5 +1,5 @@
 import { cleanEnv, num, port, str } from 'envalid';
-import { commaList, mongoUri, secret } from './utils/validators';
+import { commaList, mongoUri, secret } from './utils/validators.js';
 
 export const env = cleanEnv(process.env, {
     NODE_ENV: str({

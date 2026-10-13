@@ -15,7 +15,7 @@ export const register = async (
         name,
         email,
         password: passwordHash,
-    });
+    }) as Extract<RegisterResult, { ok: true }>['user'];
 
     return { ok: true, user };
 };

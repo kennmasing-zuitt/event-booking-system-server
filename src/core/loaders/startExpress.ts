@@ -1,6 +1,6 @@
-import { env } from '../config/env';
-import { logger } from '../logger';
-import { createApp } from './app';
+import { env } from '../config/env.js';
+import { logger } from '../logger.js';
+import { createApp } from './app.js';
 
 export default function startExpress() {
     const app = createApp();
