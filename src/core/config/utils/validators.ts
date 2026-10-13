@@ -1,20 +1,20 @@
-import { EnvError, makeValidator } from "envalid";
+import { EnvError, makeValidator } from 'envalid';
 
 export const mongoUri = makeValidator<string>((input) => {
     if (!/^mongodb(\+srv)?:\/\//.test(input)) {
-        throw new EnvError("must start with mongodb:// or mongodb+srv://");
+        throw new EnvError('must start with mongodb:// or mongodb+srv://');
     }
     return input;
 });
 
 export const commaList = makeValidator<string[]>((input) =>
     input
-        .split(",")
+        .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
 );
 
 export const secret = makeValidator<string>((input) => {
-  if (input.length < 32) throw new EnvError('must be at least 32 characters');
-  return input;
+    if (input.length < 32) throw new EnvError('must be at least 32 characters');
+    return input;
 });

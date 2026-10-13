@@ -1,5 +1,5 @@
-import type { CorsOptions } from "cors";
-import { env } from "./env";
+import type { CorsOptions } from 'cors';
+import { env } from './env';
 
 export const corsOptions: CorsOptions = {
     origin(origin, callback) {
@@ -8,12 +8,8 @@ export const corsOptions: CorsOptions = {
         else callback(new Error(`Origin ${origin} not allowed by CORS`));
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: [
-        "Content-Type",
-        "Authorization",
-        "apollo-require-preflight",
-    ],
-    exposedHeaders: ["RateLimit", "RateLimit-Policy", "Retry-After"],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'apollo-require-preflight'],
+    exposedHeaders: ['RateLimit', 'RateLimit-Policy', 'Retry-After'],
     maxAge: 600,
 };

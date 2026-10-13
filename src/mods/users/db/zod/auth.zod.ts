@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 const Password = z.string().min(8).max(72);
-const CurrentPassword = z.string().min(1)
+const CurrentPassword = z.string().min(1);
 
 export const RegisterInput = z.object({
     name: z.string().trim().min(1),
@@ -22,8 +22,8 @@ export const ChangePasswordInput = z
         newPassword: Password,
     })
     .refine((d) => d.currentPassword !== d.newPassword, {
-        message: "New password must differ from the current one",
-        path: ["newPassword"],
+        message: 'New password must differ from the current one',
+        path: ['newPassword'],
     });
 
 export type RegisterInput = z.infer<typeof RegisterInput>;
