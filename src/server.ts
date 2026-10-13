@@ -1,5 +1,5 @@
-import { connectDB } from './core/loaders/connectToMongo';
-import startExpress from './core/loaders/startExpress';
+import { connectDB } from './core/loaders/connectToMongo.js';
+import startExpress from './core/loaders/startExpress.js';
 
 // call a self-calling function to start the server
 (async (): Promise<void> => {

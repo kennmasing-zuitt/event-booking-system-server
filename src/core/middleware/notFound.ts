@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { requestContext } from '../requestContext';
+import { requestContext } from '../requestContext.js';
 
 export function notFound(req: Request, res: Response) {
     res.status(404).json({
