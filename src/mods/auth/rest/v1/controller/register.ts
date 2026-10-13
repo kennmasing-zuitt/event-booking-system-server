@@ -1,19 +1,12 @@
 import type { Request, Response } from "express";
-import { RegisterBody } from "../../../db/_auth.types";
 import { authService } from "../../../service";
+import { RegisterInput } from "../../../../users/db/zod/auth.zod";
 
 export const register = async (
-    req: Request<{}, {}, RegisterBody>,
+    req: Request<{}, {}, RegisterInput>,
     res: Response,
 ) => {
-    const { name, email, password } = req.body;
-
-    if (!name || !email || !password) {
-        res.status(400).json({
-            message: "Name, email and password are required.",
-        });
-        return;
-    }
+    const { name, email, password } = req.validatedData as RegisterInput;
 
     const result = await authService.register(name, email, password);
 
