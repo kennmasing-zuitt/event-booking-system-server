@@ -21,5 +21,7 @@ export const env = cleanEnv(process.env, {
     JWT_EXPIRES_IN: str({ default: '1h' }),
     BCRYPT_SALT_ROUNDS: num({ default: 10 }),
     CORS_ORIGINS: commaList({ devDefault: ['http://localhost:4000'] }),
-    AUTH_RATE_LIMIT_MAX: num({ default: 5 }),
+    AUTH_RATE_LIMIT_MAX: num({ default: 5, devDefault: 50 }),
+    API_RATE_LIMIT_MAX: num({ default: 300, devDefault: 1000 }),
+    TRUST_PROXY: num({ default: 0 }),
 });
