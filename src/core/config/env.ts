@@ -1,5 +1,5 @@
-import { cleanEnv, port, str } from "envalid";
-import { commaList, mongoUri } from "./utils/validators";
+import { cleanEnv, num, port, str } from "envalid";
+import { commaList, mongoUri, secret } from "./utils/validators";
 
 export const env = cleanEnv(process.env, {
     NODE_ENV: str({
@@ -7,7 +7,6 @@ export const env = cleanEnv(process.env, {
         default: "development",
     }),
     PORT: port({ default: 3000 }),
-    JWT_SECRET: str({ devDefault: "dev-only-secret-change-me-0123456789" }),
     LOG_LEVEL: str({
         choices: ["error", "warn", "info", "http", "verbose", "debug", "silly"],
         default: "info",
@@ -16,5 +15,11 @@ export const env = cleanEnv(process.env, {
     MONGO_URI: mongoUri({
         devDefault: "mongodb://localhost:27017/health-tracker",
     }),
+    JWT_SECRET: secret({
+        devDefault: "dev-only-secret-change-me-0123456789abcdef",
+    }),
+    JWT_EXPIRES_IN: str({ default: "1h" }),
+    BCRYPT_SALT_ROUNDS: num({ default: 10 }),
     CORS_ORIGINS: commaList({ devDefault: ["http://localhost:4000"] }),
+    AUTH_RATE_LIMIT_MAX: num({ default: 5 }),
 });
