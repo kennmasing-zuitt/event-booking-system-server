@@ -1,5 +1,6 @@
 import express from "express";
 import { mods } from "../../mods/index.js";
+import { errorHandler } from "../middleware/errorHandler.js";
 
 export function createApp() {
     const app = express();
@@ -18,5 +19,6 @@ export function createApp() {
         }
     }
 
+    app.use(errorHandler);
     return app;
 }
