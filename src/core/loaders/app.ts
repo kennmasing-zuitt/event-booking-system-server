@@ -1,21 +1,21 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import { mods } from "../../mods/index.js";
-import { errorHandler } from "../middleware/errorHandler.js";
-import { notFound } from "../middleware/notFound.js";
-import { corsOptions } from "../config/cors.js";
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { mods } from '../../mods/index.js';
+import { errorHandler } from '../middleware/errorHandler.js';
+import { notFound } from '../middleware/notFound.js';
+import { corsOptions } from '../config/cors.js';
 
 export function createApp() {
     const app = express();
-    app.disable("x-powered-by");
+    app.disable('x-powered-by');
     app.use(helmet());
     app.use(cors(corsOptions));
     app.use(express.json({ limit: '1mb' }));
 
     // Health check
-    app.get("/health", (_req, res) => {
-        res.json({ status: "ok" });
+    app.get('/health', (_req, res) => {
+        res.json({ status: 'ok' });
     });
 
     // REST routes from each module

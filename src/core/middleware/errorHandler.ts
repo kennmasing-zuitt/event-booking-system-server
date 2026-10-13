@@ -1,16 +1,11 @@
 // src/core/middleware/errorHandler.ts
-import type { Request, Response, NextFunction } from "express";
-import mongoose from "mongoose";
-import { AppError } from "../../shared/errors/AppError.js";
-import { logger } from "../logger.js";
-import { env } from "../config/env.js";
+import type { Request, Response, NextFunction } from 'express';
+import mongoose from 'mongoose';
+import { AppError } from '../../shared/errors/AppError.js';
+import { logger } from '../logger.js';
+import { env } from '../config/env.js';
 
-export function errorHandler(
-    err: unknown,
-    _req: Request,
-    res: Response,
-    _next: NextFunction,
-) {
+export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
     if (err instanceof AppError) {
         res.status(err.status).json({
             error: {
@@ -23,12 +18,15 @@ export function errorHandler(
     }
 
     if (err instanceof mongoose.Error.CastError) {
-        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid ID" } })
-        return
+        res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid ID' } });
+        return;
     }
 
-    logger.error("Unhandled Error", { error: (err as Error).message, stack: (err as Error).stack })
+    logger.error('Unhandled Error', { error: (err as Error).message, stack: (err as Error).stack });
     res.status(500).json({
-        error: { code: "INTERNAL_ERROR", message: env.isProduction ? "Something went wrong" : (err as Error).message }
-    })
+        error: {
+            code: 'INTERNAL_ERROR',
+            message: env.isProduction ? 'Something went wrong' : (err as Error).message,
+        },
+    });
 }

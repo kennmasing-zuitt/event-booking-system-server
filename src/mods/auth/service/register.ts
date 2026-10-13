@@ -1,6 +1,6 @@
-import bcrypt from "bcryptjs";
-import { RegisterResult } from "../db/_auth.types.js";
-import { usersService } from "../../users/service/index.js";
+import bcrypt from 'bcryptjs';
+import { RegisterResult } from '../db/_auth.types.js';
+import { usersService } from '../../users/service/index.js';
 
 export const register = async (
     name: string,
@@ -8,7 +8,7 @@ export const register = async (
     password: string,
 ): Promise<RegisterResult> => {
     const alreadyExists = await usersService.findByEmail(email);
-    if (alreadyExists) return { ok: false, reason: "EMAIL_TAKEN" };
+    if (alreadyExists) return { ok: false, reason: 'EMAIL_TAKEN' };
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await usersService.create({

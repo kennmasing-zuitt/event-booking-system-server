@@ -1,17 +1,15 @@
-import winston from "winston";
-import { env } from "./config/env";
+import winston from 'winston';
+import { env } from './config/env';
 
 const { combine, timestamp, errors, json, colorize, printf } = winston.format;
 
 const devFormat = combine(
     colorize(),
-    timestamp({ format: "HH:mm:ss" }),
+    timestamp({ format: 'HH:mm:ss' }),
     errors({ stack: true }),
     printf(({ timestamp, level, message, stack, ...meta }) => {
-        const extra = Object.keys(meta).length
-            ? ` ${JSON.stringify(meta)}`
-            : "";
-        return `${timestamp} ${level}: ${message}${extra}${stack ? `\n${stack}` : ""}`;
+        const extra = Object.keys(meta).length ? ` ${JSON.stringify(meta)}` : '';
+        return `${timestamp} ${level}: ${message}${extra}${stack ? `\n${stack}` : ''}`;
     }),
 );
 

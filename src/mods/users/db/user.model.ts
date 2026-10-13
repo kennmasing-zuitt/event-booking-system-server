@@ -1,6 +1,6 @@
-import { InferSchemaType, model, Schema } from "mongoose";
-import { ROLE_KEY_VALUES, RoleKey } from "./_users.enum";
-import bcrypt from "bcryptjs";
+import { InferSchemaType, model, Schema } from 'mongoose';
+import { ROLE_KEY_VALUES, RoleKey } from './_users.enum';
+import bcrypt from 'bcryptjs';
 
 const UserRoleSchema = new Schema({
     key: {
@@ -28,7 +28,7 @@ export const UserSchema = new Schema(
         },
     },
     {
-        collection: "User",
+        collection: 'User',
         timestamps: true,
         toJSON: {
             virtuals: true, // adds `id`
@@ -47,4 +47,4 @@ export const UserSchema = new Schema(
 );
 
 export type UserSchemaType = InferSchemaType<typeof UserSchema>;
-export const UserModel = model("User", UserSchema);
+export const UserModel = model('User', UserSchema);

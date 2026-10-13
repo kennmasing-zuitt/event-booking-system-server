@@ -1,5 +1,5 @@
-import { InferSchemaType } from "mongoose";
-import { UserModel, UserSchema } from "./user.model";
+import { InferSchemaType } from 'mongoose';
+import { UserModel, UserSchema } from './user.model';
 
 // Stored shape (includes createdAt/updatedAt from `timestamps: true`)
 export type User = InferSchemaType<typeof UserSchema>;
@@ -8,10 +8,10 @@ export type User = InferSchemaType<typeof UserSchema>;
 export type UserDocument = InstanceType<typeof UserModel>;
 
 // One entry in user.roles
-export type UserRole = User["roles"][number];
+export type UserRole = User['roles'][number];
 
 // Input for the repository; password is already hashed by the service
-export type CreateUserData = Pick<User, "name" | "email" | "password">;
+export type CreateUserData = Pick<User, 'name' | 'email' | 'password'>;
 
 // What res.json(user) sends back (see toJSON in the model)
-export type PublicUser = Omit<User, "password"> & { id: string };
+export type PublicUser = Omit<User, 'password'> & { id: string };
