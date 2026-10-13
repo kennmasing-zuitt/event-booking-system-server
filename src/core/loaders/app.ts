@@ -1,10 +1,13 @@
 import express from "express";
+import cors from 'cors';
 import { mods } from "../../mods/index.js";
 import { errorHandler } from "../middleware/errorHandler.js";
+import { corsOptions } from "../config/cors.js";
 
 export function createApp() {
     const app = express();
 
+    app.use(cors(corsOptions));
     app.use(express.json());
 
     // Health check
