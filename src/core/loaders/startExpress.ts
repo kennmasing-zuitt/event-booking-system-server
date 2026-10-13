@@ -5,7 +5,14 @@ import { createApp } from './app.js';
 export default function startExpress() {
     const app = createApp();
 
-    app.listen(env.PORT, () => {
-        logger.info(`Server listening on port ${env.PORT} [${env.NODE_ENV}]`);
+    const server = app.listen(env.PORT, () => {
+        logger.info(`Server listening on http://localhost:${env.PORT} [${env.NODE_ENV}]`);
     });
+
+    server.on('error', (err) => {
+        logger.error('Server failed to start', { error: err.message });
+        process.exit(1);
+    });
+
+    return server;
 }
