@@ -1,20 +1,17 @@
-import { Types } from "mongoose";
-import { RoleKey } from "./_users.enum";
+import { InferSchemaType } from "mongoose";
+import { UserModel, UserSchema } from "./user.model";
 
-export interface UserRole {
-    _id: Types.ObjectId;
-    key: RoleKey;
-}
+// Stored shape (includes createdAt/updatedAt from `timestamps: true`)
+export type User = InferSchemaType<typeof UserSchema>;
 
-export interface User {
-    id: string;
-    name: string;
-    email: string;
-    roles?: UserRole[];
-}
+// What queries return: User + _id + methods like comparePassword
+export type UserDocument = InstanceType<typeof UserModel>;
 
-export interface CreateUserData {
-    name: string;
-    email: string;
-    password: string; // already hashed by the service
-}
+// One entry in user.roles
+export type UserRole = User["roles"][number];
+
+// Input for the repository; password is already hashed by the service
+export type CreateUserData = Pick<User, "name" | "email" | "password">;
+
+// What res.json(user) sends back (see toJSON in the model)
+export type PublicUser = Omit<User, "password"> & { id: string };

@@ -1,5 +1,6 @@
 import { InferSchemaType, model, Schema } from "mongoose";
 import { ROLE_KEY_VALUES, RoleKey } from "./_users.enum";
+import bcrypt from "bcryptjs";
 
 const UserRoleSchema = new Schema({
     key: {
@@ -10,7 +11,7 @@ const UserRoleSchema = new Schema({
     },
 });
 
-const UserSchema = new Schema(
+export const UserSchema = new Schema(
     {
         name: { type: String, required: true, trim: true },
         email: {
@@ -29,6 +30,19 @@ const UserSchema = new Schema(
     {
         collection: "User",
         timestamps: true,
+        toJSON: {
+            virtuals: true, // adds `id`
+            versionKey: false, // drops `__v`
+            transform: (_doc, ret: Record<string, unknown>) => {
+                const { password: _password, ...rest } = ret; // never leaks in responses
+                return rest;
+            },
+        },
+        methods: {
+            comparePassword(candidate: string) {
+                return bcrypt.compare(candidate, this.password);
+            },
+        },
     },
 );
 
