@@ -6,7 +6,7 @@ export const setRoles = async (id: string, roles: RoleKey[]): Promise<UserDocume
     const doc = await UserModel.findByIdAndUpdate(
         id,
         { roles: roles.map((key) => ({ key })) },
-        { returnDocument: "after", runValidators: true },
+        { returnDocument: 'after', runValidators: true },
     );
     return doc;
 };

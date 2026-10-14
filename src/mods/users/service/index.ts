@@ -7,5 +7,5 @@ export const usersService = {
     list,
     create,
     findByEmail,
-    setRoles
+    setRoles,
 };
