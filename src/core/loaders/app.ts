@@ -7,6 +7,8 @@ import { notFound } from '../middleware/notFound.js';
 import { corsOptions } from '../config/cors.js';
 import { env } from '../config/env.js';
 import { apiLimiter } from '../middleware/rateLimit.js';
+import { requestId } from '../middleware/requestId.js';
+import { requestLogger } from '../middleware/requestLogger.js';
 
 export function createApp() {
     const app = express();
@@ -14,6 +16,8 @@ export function createApp() {
     if (env.TRUST_PROXY > 0) {
         app.set('trust proxy', env.TRUST_PROXY);
     }
+    app.use(requestId);
+    app.use(requestLogger);
     app.use(helmet());
     app.use(cors(corsOptions));
     app.use(express.json({ limit: '1mb' }));
