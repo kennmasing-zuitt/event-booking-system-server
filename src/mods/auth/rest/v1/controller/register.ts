@@ -10,7 +10,7 @@ export const register = async (req: BodyRequest<RegisterInput>, res: Response) =
 
     if (!result.ok) {
         res.status(409).json({
-            message: 'That email is already registered.',
+            error: { code: result.reason, message: 'That email is already registered.' },
         });
         return;
     }
