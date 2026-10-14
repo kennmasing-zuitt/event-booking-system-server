@@ -17,3 +17,5 @@ coverage
 # Environment files
 .env
 .env.*
+!.env.example
+!.env.test.example

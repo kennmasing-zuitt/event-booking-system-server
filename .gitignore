@@ -1,4 +1,21 @@
-node_modules/
-.env
+# Build output
+dist
+build
 
-dist/
+# Dependencies
+node_modules
+
+# Lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Coverage and logs
+coverage
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.test.example
