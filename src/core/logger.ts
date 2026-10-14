@@ -6,9 +6,9 @@ const { combine, timestamp, errors, json, colorize, printf } = winston.format;
 
 // Copies the current request's ID onto every log entry (if inside a request)
 const addRequestId = winston.format((info) => {
-  const store = requestContext.getStore();
-  if (store) info.requestId = store.requestId;
-  return info;
+    const store = requestContext.getStore();
+    if (store) info.requestId = store.requestId;
+    return info;
 });
 
 const devFormat = combine(
