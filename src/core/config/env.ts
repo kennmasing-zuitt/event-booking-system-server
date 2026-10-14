@@ -3,7 +3,7 @@ import { commaList, mongoUri, secret } from './utils/validators.js';
 
 export const env = cleanEnv(process.env, {
     NODE_ENV: str({
-        choices: ['development', 'prod', 'test'],
+        choices: ['development', 'production', 'test'],
         default: 'development',
     }),
     PORT: port({ default: 3000 }),

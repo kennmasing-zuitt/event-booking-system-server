@@ -12,7 +12,9 @@
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "seed": "tsx --env-file=.env src/scripts/seed.ts",
+        "seed:reset": "tsx --env-file=.env src/scripts/seed.ts --reset"
     },
     "repository": {
         "type": "git",
