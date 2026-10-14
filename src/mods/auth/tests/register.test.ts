@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { usersService } from '../../users/service/index.js';
 import { api, registerTestUser, testUser } from './auth.helpers.js';
+import { AUTH_URLS } from '../rest/routes/paths.js';
 
-const REGISTER = '/api/v1/auth/register';
+// const AUTH_URLS.register = '/api/v1/auth/register';
 
 describe('POST /api/v1/auth/register', () => {
     it('creates a user without returning the password', async () => {
-        const res = await api().post(REGISTER).send(testUser);
+        const res = await api().post(AUTH_URLS.register).send(testUser);
 
         expect(res.status).toBe(201);
         expect(res.body).toEqual({ message: 'Registered! You can now log in.' });
@@ -18,7 +19,7 @@ describe('POST /api/v1/auth/register', () => {
 
     it('rejects a duplicate email with 409 EMAIL_TAKEN', async () => {
         await registerTestUser(); // seed via service
-        const res = await api().post(REGISTER).send(testUser); // hit the route
+        const res = await api().post(AUTH_URLS.register).send(testUser); // hit the route
 
         expect(res.status).toBe(409);
         expect(res.body.error.code).toBe('EMAIL_TAKEN');
