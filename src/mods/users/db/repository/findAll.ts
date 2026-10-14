@@ -1,4 +1,15 @@
-import { UserDocument } from '../../db/_users.types.js';
-import { UserModel } from '../../db/user.model.js';
+import { Paginated, Pagination } from '../../../../shared/pagination.js';
+import { UserModel } from '../user.model.js';
+import { PublicUser } from '../_users.types.js';
 
-export const findAll = async (): Promise<UserDocument[]> => await UserModel.find();
+export const findAll = async ({ page, limit }: Pagination): Promise<Paginated<PublicUser>> => {
+    const [docs, total] = await Promise.all([
+        UserModel.find()
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean<PublicUser[]>(),
+        UserModel.countDocuments(),
+    ]);
+    return { data: docs, page, limit, total, totalPages: Math.ceil(total / limit) };
+};
