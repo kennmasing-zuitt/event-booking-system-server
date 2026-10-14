@@ -5,7 +5,7 @@ import { AUTH_URLS } from '../rest/routes/paths.js';
 
 // const AUTH_URLS.register = '/api/v1/auth/register';
 
-describe('POST /api/v1/auth/register', () => {
+describe(`POST ${AUTH_URLS.register}`, () => {
     it('creates a user without returning the password', async () => {
         const res = await api().post(AUTH_URLS.register).send(testUser);
 
