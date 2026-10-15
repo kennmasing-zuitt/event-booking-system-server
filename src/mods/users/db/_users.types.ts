@@ -1,8 +1,10 @@
-import { InferSchemaType } from 'mongoose';
+import { InferSchemaType, Types } from 'mongoose';
 import { UserModel, UserSchema } from './user.model.js';
 
 // Stored shape (includes createdAt/updatedAt from `timestamps: true`)
-export type User = InferSchemaType<typeof UserSchema>;
+export type User = InferSchemaType<typeof UserSchema> & {
+    _id: Types.ObjectId;
+};
 
 // What queries return: User + _id + methods like comparePassword
 export type UserDocument = InstanceType<typeof UserModel>;

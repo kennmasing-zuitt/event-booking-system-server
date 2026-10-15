@@ -5,6 +5,7 @@ import { usersService } from '../mods/users/service/index.js';
 import { authService } from '../mods/auth/service/index.js';
 import { connectDB, disconnectDB } from '../core/loaders/connectToMongo.js';
 import { RoleKey } from '../mods/users/db/_users.enum.js';
+import { ConflictError } from '../shared/errors/AppError.js';
 
 interface SeedUser {
     name: string;
@@ -48,13 +49,16 @@ async function seedUser(u: SeedUser): Promise<'created' | 'skipped'> {
     const existing = await usersService.findByEmail(u.email);
     if (existing) return 'skipped';
 
-    // Same path as a real sign-up, so hashing, defaults and rules all apply
-    const result = await authService.register(u.name, u.email, u.password);
-    if (!result.ok) return 'skipped';
-
-    // register() gives every new user the default role; apply extra roles here
-    await usersService.setRoles(result.user.id, u.roles);
-    return 'created';
+    // Same path as a real sign-up, so hashing, defaults and rules all apply\
+    try {
+        const user = await authService.register(u.name, u.email, u.password);
+        // register() gives every new user the default role; apply extra roles here
+        await usersService.setRoles(user.id, u.roles);
+        return 'created';
+    } catch (error) {
+        if (error instanceof ConflictError) return 'skipped';
+        throw error;
+    }
 }
 
 async function main() {
