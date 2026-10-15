@@ -1,4 +1,4 @@
-import { InferSchemaType, model, Schema } from 'mongoose';
+import { model, Schema } from 'mongoose';
 import { ROLE_KEY_VALUES, RoleKey } from './_users.enum.js';
 import bcrypt from 'bcryptjs';
 
@@ -46,5 +46,4 @@ export const UserSchema = new Schema(
     },
 );
 
-export type UserSchemaType = InferSchemaType<typeof UserSchema>;
 export const UserModel = model('User', UserSchema);

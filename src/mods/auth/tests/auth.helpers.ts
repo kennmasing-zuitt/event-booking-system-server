@@ -15,11 +15,8 @@ export const testUser = {
 // Seeds a user directly through the service (no HTTP)
 export async function registerTestUser(overrides: Partial<typeof testUser> = {}) {
     const body = { ...testUser, ...overrides };
-
-    const result = await authService.register(body.name, body.email, body.password);
-    if (!result.ok) throw new Error(`registerTestUser failed: ${result.reason}`);
-
-    return { user: result.user, body };
+    const user = await authService.register(body.name, body.email, body.password);
+    return { user, body };
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });

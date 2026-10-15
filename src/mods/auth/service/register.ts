@@ -1,21 +1,17 @@
 import bcrypt from 'bcryptjs';
-import { RegisterResult } from '../db/_auth.types.js';
 import { usersService } from '../../users/service/index.js';
+import { ConflictError } from '../../../shared/errors/AppError.js';
 
-export const register = async (
-    name: string,
-    email: string,
-    password: string,
-): Promise<RegisterResult> => {
+export const register = async (name: string, email: string, password: string) => {
     const alreadyExists = await usersService.findByEmail(email);
-    if (alreadyExists) return { ok: false, reason: 'EMAIL_TAKEN' };
+    if (alreadyExists) {
+        throw new ConflictError('That email is already registered.');
+    }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = (await usersService.create({
+    return usersService.create({
         name,
         email,
         password: passwordHash,
-    })) as Extract<RegisterResult, { ok: true }>['user'];
-
-    return { ok: true, user };
+    });
 };

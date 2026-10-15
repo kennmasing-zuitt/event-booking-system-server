@@ -1,5 +1,5 @@
 import type { AppModule } from '../../shared/shared.types.js';
-import { userRouter as userRouterV1 } from './rest/v1/users.routers.js';
+import { userRouter as userRouterV1 } from './rest/v1/users.routes.js';
 
 export const userModule: AppModule = {
     name: 'users',

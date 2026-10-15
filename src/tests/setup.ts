@@ -2,15 +2,16 @@
 // Runs before every test file (see setupFiles in vitest.config.ts).
 import mongoose from 'mongoose';
 import { beforeAll, afterEach, afterAll } from 'vitest';
-import { env } from '../core/config/env.js';
 import { connectDB, disconnectDB } from '../core/loaders/connectToMongo.js';
 
 beforeAll(async () => {
     // Safety guard: tests delete data, so never run them against a real database
-    if (!env.MONGO_URI.includes('test')) {
-        throw new Error(`Refusing to run tests: MONGO_URI database name must contain "test"`);
-    }
     await connectDB();
+    const dbName = mongoose.connection.name;
+    if (!dbName.includes('test')) {
+        await disconnectDB();
+        throw new Error(`Refusing to run tests: database "${dbName}" must contain "test"`);
+    }
 });
 
 afterEach(async () => {
