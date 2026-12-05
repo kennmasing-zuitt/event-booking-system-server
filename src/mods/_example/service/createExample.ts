@@ -1,4 +1,4 @@
-import { CreateExampleData, Example } from '../db/_example.types.js';
+import { CreateExampleData, Example } from '../db/example.types.js';
 import { exampleRepository } from '../db/repository/index.js';
 
 export const createExample = async (data: CreateExampleData): Promise<Example | null> => {

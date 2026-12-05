@@ -1,6 +1,7 @@
 // src/core/middleware/errorHandler.ts
 import type { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
+import { ZodError } from 'zod';
 import { AppError } from '../../shared/errors/AppError.js';
 import { logger } from '../logger.js';
 import { env } from '../config/env.js';
@@ -13,6 +14,14 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
                 message: err.message,
                 details: err.details,
             },
+        });
+        return;
+    }
+
+    if (err instanceof ZodError) {
+        // A controller that parses input itself (e.g. the query) gets the same answer as validate()
+        res.status(422).json({
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid request', details: err.issues },
         });
         return;
     }

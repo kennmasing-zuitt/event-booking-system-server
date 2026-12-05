@@ -8,7 +8,7 @@ export const validate =
     (req: Request, _res: Response, next: NextFunction) => {
         const result = schema.safeParse(req[source]);
         if (!result.success) {
-            throw new AppError(400, 'VALIDATION_ERROR', 'Invalid request', result.error.issues);
+            throw new AppError(422, 'VALIDATION_ERROR', 'Invalid request', result.error.issues);
         }
         if (source === 'body') req.validatedData = result.data;
         next();

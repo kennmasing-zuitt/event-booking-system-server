@@ -24,4 +24,14 @@ describe(`POST ${AUTH_URLS.register}`, () => {
         expect(res.status).toBe(409);
         expect(res.body.error.code).toBe('EMAIL_TAKEN');
     });
+
+    it('rejects invalid input with 422 VALIDATION_ERROR and creates no user', async () => {
+        const res = await api()
+            .post(AUTH_URLS.register)
+            .send({ ...testUser, email: 'not-an-email' });
+
+        expect(res.status).toBe(422);
+        expect(res.body.error.code).toBe('VALIDATION_ERROR');
+        expect(await usersService.findByEmail('not-an-email')).toBeNull();
+    });
 });

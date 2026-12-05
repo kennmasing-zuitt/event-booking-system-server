@@ -6,7 +6,7 @@ import { ExampleInput } from '../dto/example.dto.js';
 
 export const createExample = async (req: BodyRequest<ExampleInput>, res: Response) => {
     const { firstName, lastName } = req.validatedData as ExampleInput;
-    await exampleService.createExample({ firstName, lastName });
+    const doc = await exampleService.createExample({ firstName, lastName });
 
-    res.status(201).json({ message: 'Created' });
+    res.status(201).json({ message: 'Created', doc });
 };
