@@ -16,7 +16,7 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-    constructor(message = 'Conflict', details?: unknown) {
-        super(409, 'CONFLICT', message, details);
+    constructor(message = 'Conflict', code = 'CONFLICT', details?: unknown) {
+        super(409, code, message, details);
     }
 }

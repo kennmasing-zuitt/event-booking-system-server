@@ -7,6 +7,6 @@ export type ExampleDocument = InstanceType<typeof ExampleModel>;
 
 export type CreateExampleData = Pick<Example, 'firstName' | 'lastName'>;
 
-export type UpdateExampleData = Pick<Example, 'firstName' | 'lastName'> & { _id: string };
+export type UpdateExampleData = Partial<CreateExampleData>;
 
 export type PublicExample = Example & { _id: Types.ObjectId };
