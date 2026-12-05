@@ -19,7 +19,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     }
 
     if (err instanceof ZodError) {
-        // A controller that parses input itself (e.g. the query) gets the same answer as validate()
+        // The one place that builds the 422 body: validate() and controllers that parse input
+        // themselves (e.g. the query) both throw the ZodError.
         res.status(422).json({
             error: { code: 'VALIDATION_ERROR', message: 'Invalid request', details: err.issues },
         });

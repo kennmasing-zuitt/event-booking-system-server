@@ -2,6 +2,7 @@
 // The shared core (cli.mjs, core.mjs) runs one instance per checkout. This file says how to
 // build and serve the API, what the doctor checks, how to call the API, the flows, and map-check.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -47,12 +48,39 @@ function findMongod() {
     return null;
 }
 
-function killGroup(pid) {
-    try {
-        process.kill(-pid, 'SIGTERM');
-    } catch {
-        // already gone
+// A fingerprint of what is in dist/: every file's path and bytes, in a fixed order.
+function distFingerprint(root) {
+    const dist = join(root, 'dist');
+    if (!existsSync(dist)) return null;
+    const hash = createHash('sha256');
+    const files = readdirSync(dist, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(dist, join(entry.parentPath, entry.name)))
+        .sort();
+    for (const file of files) {
+        const bytes = readFileSync(join(dist, file));
+        hash.update(`${file}\0${bytes.length}\0`).update(bytes);
     }
+    return hash.digest('hex').slice(0, 16);
+}
+
+// The core starts Chrome after startApp returns and records nothing when that fails. So when
+// this process exits without the core's full record (one with a Chrome pid), stop every
+// process group that this `up` started, and remove the partial record.
+function stopGroupsIfUpFailed(instance, appPid) {
+    const state = instance.read();
+    if (state?.processes?.app?.pid === appPid && state.processes.chrome?.pid) return;
+    const ps = execFileSync('ps', ['-eo', 'pid=,ppid=,pgid='], { encoding: 'utf8' });
+    for (const line of ps.trim().split('\n')) {
+        const [pid, ppid, pgid] = line.trim().split(/\s+/).map(Number);
+        if (ppid !== process.pid || pgid !== pid) continue; // only group leaders we started
+        try {
+            process.kill(-pid, 'SIGTERM');
+        } catch {
+            // already gone
+        }
+    }
+    rmSync(instance.stateFile, { force: true });
 }
 
 // ---------- the API ----------
@@ -362,15 +390,15 @@ export default {
 
     // Builds dist/, starts mongod (rs0) and the built server in one process group on free ports.
     async startApp(instance, args) {
-        // The core starts Chrome after this returns and keeps no record if that fails, so a
-        // missing Chrome must stop `up` before the stack starts.
+        // Fail before the build when there is no Chrome binary at all.
         if (!findChrome()) {
             throw new VerifyError(
                 'No Chrome found.',
                 'Set CHROME_BIN, or install one under ~/.cache/ms-playwright (npx playwright install chromium-headless-shell).',
             );
         }
-        // The revision is the source that dist/ was built from, so doctor can see a stale build.
+        // build.json holds the source revision dist/ was built from (doctor compares it with the
+        // source) and a fingerprint of dist/ itself (so a later `npm run build` is seen).
         const buildFile = join(instance.dir, 'build.json');
         let revision;
         if (args['no-build']) {
@@ -380,7 +408,14 @@ export default {
                     'Run `up` without --no-build.',
                 );
             }
-            revision = JSON.parse(readFileSync(buildFile, 'utf8')).revision;
+            const build = JSON.parse(readFileSync(buildFile, 'utf8'));
+            if (build.dist !== distFingerprint(instance.root)) {
+                throw new VerifyError(
+                    'dist/ is not the verify build: it changed after `up` built it.',
+                    'Run `up` without --no-build.',
+                );
+            }
+            revision = build.revision;
         } else {
             revision = sourceRevision(instance.root);
             rmSync(buildFile, { force: true });
@@ -393,7 +428,8 @@ export default {
                 );
             }
             mkdirSync(instance.dir, { recursive: true });
-            writeFileSync(buildFile, JSON.stringify({ revision }, null, 2) + '\n');
+            const dist = distFingerprint(instance.root);
+            writeFileSync(buildFile, JSON.stringify({ revision, dist }, null, 2) + '\n');
         }
         const mongod = findMongod();
         if (!mongod) {
@@ -420,13 +456,15 @@ export default {
                 VERIFY_DB_PATH: dbPath,
             },
         );
+        // Record the stack now: `down` can stop it even if this process dies before the core
+        // writes its record (no Chrome pid yet, so the core's `up` restarts it, not reuses it).
+        instance.write({
+            processes: { app: proc, chrome: { pid: null } },
+            chromeProfile: join(instance.dir, 'chrome-profile'),
+        });
+        process.once('exit', () => stopGroupsIfUpFailed(instance, proc.pid));
         const base = `http://127.0.0.1:${port}/health`;
-        try {
-            await waitForHttp(base, 'The server');
-        } catch (err) {
-            killGroup(proc.pid);
-            throw err;
-        }
+        await waitForHttp(base, 'The server');
         writeFileSync(
             serverFile(instance.root),
             JSON.stringify({ mongoUri, mongod, dbPath }, null, 2) + '\n',
@@ -436,6 +474,15 @@ export default {
 
     async doctor(_page, state) {
         const checks = [];
+        const buildFile = join(ROOT, '.verify', 'build.json');
+        const build = existsSync(buildFile) ? JSON.parse(readFileSync(buildFile, 'utf8')) : {};
+        const dist = distFingerprint(ROOT);
+        checks.push({
+            check: 'dist/ is the verify build',
+            ok: build.dist === dist,
+            detail: `recorded ${build.dist}, dist/ now ${dist}`,
+            ...(build.dist === dist ? {} : { hint: 'Run `down` then `up` to rebuild.' }),
+        });
         const origin = originOf(state);
         const health = await call(origin, 'GET', '/health');
         checks.push({

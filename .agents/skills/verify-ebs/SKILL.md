@@ -16,7 +16,7 @@ npm ci                                  # once per checkout
 npm run verify -- up --label BE-018     # build, start mongod (rs0) + server + Chrome; about 10 seconds
 ```
 
-Ready means `up` printed `"ok": true` with a `base` URL (the server's `/health`). The server runs with `NODE_ENV=test`, so the example module is mounted. Its database is `event-booking-system-verify` in `.verify/mongo/`; `up` starts it empty. `--no-build` reuses `dist/` from the last verify build and keeps that build's revision, so doctor flags a stale build.
+Ready means `up` printed `"ok": true` with a `base` URL (the server's `/health`). The server runs with `NODE_ENV=test`, so the example module is mounted. Its database is `event-booking-system-verify` in `.verify/mongo/`; `up` starts it empty. `--no-build` reuses `dist/` from the last verify build and keeps that build's revision, so doctor flags a stale build. It refuses when `dist/` changed after that build (for example a later `npm run build`).
 
 Needs: `mongod` 8 (from `MONGOD_BIN`, the `PATH`, or `~/.local/opt/mongodb-*/bin`) and Chrome (from `CHROME_BIN` or `~/.cache/ms-playwright`). Shell values such as `MONGO_URI` or `.env` do not reach the instance.
 
@@ -28,7 +28,7 @@ Run it first whenever anything looks off:
 npm run verify -- doctor
 ```
 
-It checks: both process groups alive, the server and Chrome answer, the build matches the current files (any edit after `up` makes it fail with "run `down` then `up`"), `GET /health` says ok, MongoDB is the primary of replica set `rs0`, and the example module is mounted.
+It checks: both process groups alive, the server and Chrome answer, the build matches the current files (any edit after `up` makes it fail with "run `down` then `up`"), `dist/` is still the verify build (a later `npm run build` makes it fail), `GET /health` says ok, MongoDB is the primary of replica set `rs0`, and the example module is mounted.
 
 ## Drive
 
@@ -60,7 +60,7 @@ npm run verify -- down --dry-run   # shows what it would stop and delete
 npm run verify -- down             # stops only what `up` started (by process group); keeps evidence
 ```
 
-Never kill mongod, node or Chrome by name: other checkouts and agents run their own. `down` stops the server and its mongod together (one process group). The database folder stays in `.verify/mongo/` until the next `up`.
+Never kill mongod, node or Chrome by name: other checkouts and agents run their own. `down` stops the server and its mongod together (one process group). When `up` fails after it started the stack (for example Chrome does not answer), it stops every process group it started before it exits. If `up` itself is killed, `down` still stops the stack. The database folder stays in `.verify/mongo/` until the next `up`.
 
 ## Helpers
 
