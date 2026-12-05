@@ -19,9 +19,17 @@ function run(label, cmd, args, env = process.env) {
     return child;
 }
 
-function stop(code) {
-    for (const child of children) if (child.exitCode === null) child.kill('SIGTERM');
-    setTimeout(() => process.exit(code), 500).unref();
+// The group leader stays alive until its children are gone, so `down` never leaves one behind.
+let stopping = false;
+async function stop(code) {
+    if (stopping) return;
+    stopping = true;
+    const running = () => children.filter((c) => c.exitCode === null && c.signalCode === null);
+    for (const child of running()) child.kill('SIGTERM');
+    for (let i = 0; i < 20 && running().length; i++) await sleep(100);
+    for (const child of running()) child.kill('SIGKILL');
+    for (let i = 0; i < 20 && running().length; i++) await sleep(100);
+    process.exit(code);
 }
 
 process.on('SIGTERM', () => stop(0));

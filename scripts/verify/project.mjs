@@ -8,7 +8,7 @@ import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
-import { VerifyError, freePort, sleep, sourceRevision, waitForHttp } from './core.mjs';
+import { VerifyError, findChrome, freePort, sleep, sourceRevision, waitForHttp } from './core.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SKILL = join('.agents', 'skills', 'verify-ebs');
@@ -362,8 +362,28 @@ export default {
 
     // Builds dist/, starts mongod (rs0) and the built server in one process group on free ports.
     async startApp(instance, args) {
-        const revision = sourceRevision(instance.root);
-        if (!args['no-build']) {
+        // The core starts Chrome after this returns and keeps no record if that fails, so a
+        // missing Chrome must stop `up` before the stack starts.
+        if (!findChrome()) {
+            throw new VerifyError(
+                'No Chrome found.',
+                'Set CHROME_BIN, or install one under ~/.cache/ms-playwright (npx playwright install chromium-headless-shell).',
+            );
+        }
+        // The revision is the source that dist/ was built from, so doctor can see a stale build.
+        const buildFile = join(instance.dir, 'build.json');
+        let revision;
+        if (args['no-build']) {
+            if (!existsSync(buildFile)) {
+                throw new VerifyError(
+                    'No record of a verify build to reuse.',
+                    'Run `up` without --no-build.',
+                );
+            }
+            revision = JSON.parse(readFileSync(buildFile, 'utf8')).revision;
+        } else {
+            revision = sourceRevision(instance.root);
+            rmSync(buildFile, { force: true });
             try {
                 execFileSync('npm', ['run', 'build'], { cwd: instance.root, stdio: 'pipe' });
             } catch (err) {
@@ -372,6 +392,8 @@ export default {
                     'Fix the TypeScript errors (npm run build).',
                 );
             }
+            mkdirSync(instance.dir, { recursive: true });
+            writeFileSync(buildFile, JSON.stringify({ revision }, null, 2) + '\n');
         }
         const mongod = findMongod();
         if (!mongod) {

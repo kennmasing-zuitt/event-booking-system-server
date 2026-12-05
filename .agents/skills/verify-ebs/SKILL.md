@@ -16,7 +16,7 @@ npm ci                                  # once per checkout
 npm run verify -- up --label BE-018     # build, start mongod (rs0) + server + Chrome; about 10 seconds
 ```
 
-Ready means `up` printed `"ok": true` with a `base` URL (the server's `/health`). The server runs with `NODE_ENV=test`, so the example module is mounted. Its database is `event-booking-system-verify` in `.verify/mongo/`; `up` starts it empty. `--no-build` reuses `dist/` (doctor then flags a stale build).
+Ready means `up` printed `"ok": true` with a `base` URL (the server's `/health`). The server runs with `NODE_ENV=test`, so the example module is mounted. Its database is `event-booking-system-verify` in `.verify/mongo/`; `up` starts it empty. `--no-build` reuses `dist/` from the last verify build and keeps that build's revision, so doctor flags a stale build.
 
 Needs: `mongod` 8 (from `MONGOD_BIN`, the `PATH`, or `~/.local/opt/mongodb-*/bin`) and Chrome (from `CHROME_BIN` or `~/.cache/ms-playwright`). Shell values such as `MONGO_URI` or `.env` do not reach the instance.
 
